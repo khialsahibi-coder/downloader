@@ -660,7 +660,7 @@ class KHSahibiApp(MDApp):
                 Permission.READ_EXTERNAL_STORAGE,
                 Permission.READ_MEDIA_VIDEO,
                 Permission.READ_MEDIA_AUDIO,
-                Permission.READ_MEDIA_IMAGES,
+                Permission.READ_MEDIA_IMAGES
             ])
 
         # oldest first, each inserted on top -> newest ends up at the top
