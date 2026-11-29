@@ -22,10 +22,10 @@ version = 1.0.0
 requirements = python3==3.11.5,hostpython3==3.11.5,kivy,kivymd,materialyoucolor,asynckivy,asyncgui,yt-dlp,requests,certifi,urllib3,idna,charset-normalizer,ffmpeg
 
 # Android settings
-android.api = 36
+android.api = 35
 android.minapi = 24
-android.ndk = 25b
-android.ndk_api = 27
+android.ndk = 28c
+android.ndk_api = 21
 android.archs = arm64-v8a
 
 # Keeps first builds smaller
