@@ -1,68 +1,73 @@
-name: Build KHSahibi APK
+name: Build KHSDownloader APK
 
 on:
   push:
-    branches: [ main ]
+    branches: [main, master]
+    tags: ["v*"]
+  pull_request:
   workflow_dispatch:
+
+permissions:
+  contents: write   # to attach the APK to a GitHub Release on tags
 
 jobs:
   build:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
 
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v5
+      - name: Checkout
+        uses: actions/checkout@v4
 
-      - name: Set up Python 3.11
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.11.5'
-
-      - name: Set up Java 17
+      - name: Set up Java
         uses: actions/setup-java@v4
         with:
-          distribution: 'temurin'
-          java-version: '17'
+          distribution: temurin
+          java-version: "17"
 
-      - name: Install system dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y \
-            git zip unzip autoconf libtool libltdl-dev pkg-config \
-            zlib1g-dev libncurses-dev libtinfo6 cmake libffi-dev libssl-dev \
-            automake build-essential ccache
-
-      - name: Install Buildozer 
-        run: |
-          python -m pip install --upgrade pip
-          pip install buildozer cython==0.29.36 virtualenv
-
-      - name: Cache Buildozer directories
-        uses: actions/cache@v5
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
         with:
-          path: |
-            .buildozer
-            ~/.buildozer
-          key: buildozer-v3-${{ runner.os }}-${{ hashFiles('buildozer.spec') }}
+          channel: stable
+          cache: true
 
-      - name: Build debug APK
+      # Repo holds lib/, assets/, server/ and pubspec.yaml; the Android
+      # project is generated here (existing files are never overwritten).
+      - name: Generate Android project
         run: |
-          set -o pipefail
-          buildozer -v android debug 2>&1 | tee buildozer.log || {
-            echo "================ EXACT ERROR ================"
-            grep -iE "error:|exception|failed|clang:|fatal:" buildozer.log | tail -n 30
-            echo "================ LAST 25 LINES ==============="
-            tail -n 100 buildozer.log
-            exit 1
-          }
+          if [ ! -d android ]; then
+            flutter create --platforms=android --org com.khs --project-name khsdownloader .
+          fi
+          rm -f test/widget_test.dart
+          M=android/app/src/main/AndroidManifest.xml
+          sed -i 's/android:label="[^"]*"/android:label="KHSDownloader"/' $M
+          # Internet access is required in release builds; allow http:// for a LAN resolver server.
+          grep -q 'android.permission.INTERNET' $M || \
+            sed -i 's#<application#<uses-permission android:name="android.permission.INTERNET"/>\n    <application android:usesCleartextTraffic="true"#' $M
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Generate launcher icons
+        run: dart run flutter_launcher_icons
+
+      - name: Analyze
+        run: flutter analyze --no-fatal-infos --no-fatal-warnings
+
+      - name: Build release APK
+        run: flutter build apk --release
+
+      - name: Rename APK
+        run: cp build/app/outputs/flutter-apk/app-release.apk KHSDownloader.apk
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: sDownloader
-          path: bin/*.apk
-          compression-level: 0
-          retention-days: 5
+          name: KHSDownloader-apk
+          path: KHSDownloader.apk
 
-          if-no-files-found: error
+      - name: Attach APK to GitHub Release (tags only)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: KHSDownloader.apk
