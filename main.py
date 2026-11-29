@@ -24,7 +24,7 @@ import time
 from datetime import datetime
 from typing import Dict, List, Optional
 from urllib.parse import unquote, urlparse
-
+from android.permissions import request_permissions
 from kivy.clock import Clock
 from kivy.core.clipboard import Clipboard
 from kivy.core.window import Window
@@ -683,7 +683,6 @@ class KHSahibiApp(MDApp):
         if platform != "android":
             return
         try:
-            from android.permissions import request_permissions
 
             request_permissions([
                 Permission.INTERNET,
