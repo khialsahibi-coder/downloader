@@ -650,9 +650,19 @@ class KHSahibiApp(MDApp):
         return Builder.load_string(KV)
 
     def on_start(self):
-        self.request_android_permissions()
+        if platform == "android":
+            from android.permissions import Permission, request_permissions
+        
+            request_permissions([
+                Permission.INTERNET,
+                Permission.ACCESS_NETWORK_STATE,
+                Permission.WRITE_EXTERNAL_STORAGE,
+                Permission.READ_EXTERNAL_STORAGE,
+                Permission.READ_MEDIA_VIDEO,
+                Permission.READ_MEDIA_AUDIO,
+                Permission.READ_MEDIA_IMAGES,
+            ])
 
-        main = self.root.ids.main_screen
         # oldest first, each inserted on top -> newest ends up at the top
         for task in reversed(self.tasks):
             self.add_task_card(task)
