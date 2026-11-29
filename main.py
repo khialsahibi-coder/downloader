@@ -5,6 +5,14 @@ Android-friendly video / audio / image downloader.
 Built with KivyMD 2.x (Material 3) and yt-dlp.
 """
 
+import os
+import sys
+
+# Windows only: use the ANGLE OpenGL backend (avoids "FBO Initialization failed"
+# on some Intel/AMD drivers). Must run before anything from kivy is imported.
+if sys.platform == "win32":
+    os.environ.setdefault("KIVY_GL_BACKEND", "angle_sdl2")
+
 import json
 import mimetypes
 import os
@@ -48,6 +56,38 @@ from kivymd.uix.scrollview import MDScrollView
 from kivymd.uix.snackbar import MDSnackbar, MDSnackbarText
 
 Window.softinput_mode = "below_target"
+
+
+def _patch_ripple_fbo():
+    """KivyMD's press ripple creates an Fbo; a zero/float size makes it crash with
+    'FBO Initialization failed: Incomplete attachment'. Force a valid integer size."""
+    try:
+        import kivy.graphics as kgraphics
+
+        def wrap(real_fbo):
+            if getattr(real_fbo, "_safe_fbo", False):
+                return real_fbo
+
+            def safe_fbo(*args, **kwargs):
+                size = kwargs.get("size")
+                if size is not None:
+                    kwargs["size"] = (max(1, int(size[0])), max(1, int(size[1])))
+                return real_fbo(*args, **kwargs)
+
+            safe_fbo._safe_fbo = True
+            return safe_fbo
+
+        kgraphics.Fbo = wrap(kgraphics.Fbo)
+        for name, module in list(sys.modules.items()):
+            if name.startswith("kivymd") and module is not None:
+                real = getattr(module, "Fbo", None)
+                if real is not None:
+                    setattr(module, "Fbo", wrap(real))
+    except Exception as exc:
+        Logger.warning(f"Fbo patch skipped: {exc}")
+
+
+_patch_ripple_fbo()
 
 USER_AGENT = (
     "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 "
