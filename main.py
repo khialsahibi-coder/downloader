@@ -644,29 +644,21 @@ class KHSahibiApp(MDApp):
             pass
 
         self.theme_cls.theme_style = "Dark" if self.is_dark_theme else "Light"
-        self.theme_cls.primary_palette = "Blue"
+        self.theme_cls.primary_palette = "Green"
 
         # KV ends with a real root widget (MDScreenManager), so this returns it.
         return Builder.load_string(KV)
 
     def on_start(self):
-        if platform == "android":
-            from android.permissions import Permission, request_permissions
-        
-            request_permissions([
-                Permission.INTERNET,
-                Permission.ACCESS_NETWORK_STATE,
-                Permission.WRITE_EXTERNAL_STORAGE,
-                Permission.READ_EXTERNAL_STORAGE,
-                Permission.READ_MEDIA_VIDEO,
-                Permission.READ_MEDIA_AUDIO,
-                Permission.READ_MEDIA_IMAGES
-            ])
+        Clock.schedule_once(lambda dt: self.request_android_permissions(), 0.5)
 
-        # oldest first, each inserted on top -> newest ends up at the top
+        # oldest first, each inserted on top -> newest on top
         for task in reversed(self.tasks):
             self.add_task_card(task)
-        self.update_download_count()
+            self.update_download_count()
+
+
+        # oldest first, each inserted on top -> newest ends up at the top
 
         settings = self.root.ids.settings_screen
         settings.ids.download_path_label.text = self.get_download_dir()
@@ -693,14 +685,20 @@ class KHSahibiApp(MDApp):
         if platform != "android":
             return
         try:
+            from android.permissions import Permission, request_permissions
 
             request_permissions([
                 Permission.INTERNET,
-                Permission.WRITE_EXTERNAL_STORAGE, 
-                Permission.READ_EXTERNAL_STORAGE
-                ])
+                Permission.ACCESS_NETWORK_STATE,
+                Permission.WRITE_EXTERNAL_STORAGE,
+                Permission.READ_EXTERNAL_STORAGE,
+                Permission.READ_MEDIA_VIDEO,
+                Permission.READ_MEDIA_AUDIO,
+                Permission.READ_MEDIA_IMAGES,
+            ])
         except Exception as exc:
             Logger.warning(f"Permissions: {exc}")
+
 
     # ---------------------------------------------------------------- storage
     @property
