@@ -45,7 +45,7 @@ orientation = portrait
 kivy_garden_requirements =
 
 # Python-for-Android
-p4a.branch = v2024.01.21
+# p4a.branch = v2024.01.21
 p4a.bootstrap = sdl2
 
 # Log level
