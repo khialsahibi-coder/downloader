@@ -12,7 +12,7 @@ requirements = python3,kivy==2.3.0,kivymd==2.0.0,materialyoucolor,materialshapes
 orientation = portrait
 fullscreen = 0
 
-android.api = 33
+android.api = 34
 android.minapi = 24
 android.ndk = 25b
 android.ndk_api = 24
