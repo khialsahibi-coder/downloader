@@ -25,8 +25,6 @@ from datetime import datetime
 from typing import Dict, List, Optional
 from urllib.parse import unquote, urlparse
 
-from android.permissions import request_permissions, Permission
-
 from kivy.clock import Clock
 from kivy.core.clipboard import Clipboard
 from kivy.core.window import Window
@@ -58,13 +56,6 @@ from kivymd.uix.scrollview import MDScrollView
 from kivymd.uix.snackbar import MDSnackbar, MDSnackbarText
 
 Window.softinput_mode = "below_target"
-
-request_permissions([
-    Permission.INTERNET,
-    Permission.WRITE_EXTERNAL_STORAGE,
-    Permission.READ_EXTERNAL_STORAGE
-])
-
 
 
 def _patch_ripple_fbo():
@@ -694,11 +685,11 @@ class KHSahibiApp(MDApp):
         try:
             from android.permissions import request_permissions
 
-            request_permissions(
-                [
-                    "android.permission.WRITE_EXTERNAL_STORAGE",
-                    "android.permission.READ_EXTERNAL_STORAGE",
-                ]
+            request_permissions([
+                Permission.INTERNET,
+                Permission.WRITE_EXTERNAL_STORAGE, 
+                Permission.READ_EXTERNAL_STORAGE
+                ])
             )
         except Exception as exc:
             Logger.warning(f"Permissions: {exc}")
