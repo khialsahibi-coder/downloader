@@ -699,7 +699,6 @@ class KHSahibiApp(MDApp):
                 Permission.WRITE_EXTERNAL_STORAGE, 
                 Permission.READ_EXTERNAL_STORAGE
                 ])
-            )
         except Exception as exc:
             Logger.warning(f"Permissions: {exc}")
 
