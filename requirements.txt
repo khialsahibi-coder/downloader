@@ -8,4 +8,4 @@ yt-dlp==2024.12.2
 requests==2.32.3
 certifi==2024.12.14
 openssl==3.4.0
-cython==3.0.10
+cython==0.29.36
