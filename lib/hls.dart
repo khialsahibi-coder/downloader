@@ -76,7 +76,13 @@ class Hls {
     try {
       var bytes = 0;
       for (var i = 0; i < all.length; i++) {
-        cancel.throwIfCancelled();
+        if (cancel.isCancelled) {
+          throw cancel.cancelError ??
+              DioException.requestCancelled(
+                requestOptions: RequestOptions(path: all[i]),
+                reason: 'Cancelled',
+              );
+        }
         List<int>? data;
         for (var attempt = 0; attempt < 3; attempt++) {
           try {
@@ -87,14 +93,11 @@ class Hls {
             data = r.data;
             break;
           } on DioException catch (e) {
-            if (cancelToken.isCancelled) {
-            throw cancelToken.cancelError ??
-              DioException.requestCancelled(
-              requestOptions: RequestOptions(path: ''),
-              reason: 'Cancelled',
-              );
-              }
-
+            if (cancel.isCancelled || e.type == DioExceptionType.cancel) {
+              rethrow;
+            }
+            if (attempt == 2) rethrow;
+            await Future.delayed(Duration(milliseconds: 300 * (attempt + 1)));
           }
         }
         final chunk = data ?? const <int>[];
