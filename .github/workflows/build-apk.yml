@@ -33,8 +33,11 @@ jobs:
 
       # Repo holds lib/, assets/, server/ and pubspec.yaml; the Android
       # project is generated here (existing files are never overwritten).
-      - name: Generate Android project
-        run: |
+      - name: Generate Android platform files
+        run: flutter create --platforms=android .
+
+      - name: Allow legacy ProGuard file for flutter_inappwebview
+        run: echo "android.r8.proguardAndroidTxt.disallowed=false" >> android/gradle.properties
           if [ ! -d android ]; then
             flutter create --platforms=android --org com.khs --project-name khsdownloader .
           fi
@@ -42,8 +45,11 @@ jobs:
           M=android/app/src/main/AndroidManifest.xml
           sed -i 's/android:label="[^"]*"/android:label="KHSDownloader"/' $M
           # Internet access is required in release builds; allow http:// for a LAN resolver server.
+      - name: Configure AndroidManifest.xml
+        run: |
+          sed -i '...' android/app/src/main/AndroidManifest.xml
           grep -q 'android.permission.INTERNET' $M || \
-            sed -i 's#<application#<uses-permission android:name="android.permission.INTERNET"/>\n    <application android:usesCleartextTraffic="true"#' $M
+          sed -i 's#<application#<uses-permission android:name="android.permission.INTERNET"/>\n    <application android:usesCleartextTraffic="true"#' $M
 
       - name: Install dependencies
         run: flutter pub get
