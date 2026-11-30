@@ -9,8 +9,9 @@ import '../widgets.dart';
 import 'analyze_sheet.dart';
 
 class HomePage extends StatefulWidget {
-  const HomePage({super.key, required this.onOpenDownloads});
+  const HomePage({super.key, required this.onOpenDownloads, required this.onOpenBrowser});
   final VoidCallback onOpenDownloads;
+  final void Function(String? url) onOpenBrowser;
   @override
   State<HomePage> createState() => _HomePageState();
 }
@@ -258,15 +259,24 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
               if (_error != null) ...[
                 const SizedBox(height: 10),
                 Container(
-                  padding: const EdgeInsets.all(12),
+                  padding: const EdgeInsets.fromLTRB(12, 12, 12, 6),
                   decoration: BoxDecoration(
                       color: KC.ink.withAlpha(170), borderRadius: BorderRadius.circular(14)),
-                  child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    const Icon(Icons.error_outline_rounded, size: 18, color: KC.coral),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(_error!,
-                          style: const TextStyle(color: Colors.white, fontSize: 13, height: 1.35)),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      const Icon(Icons.error_outline_rounded, size: 18, color: KC.coral),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(_error!,
+                            style: const TextStyle(
+                                color: Colors.white, fontSize: 13, height: 1.35)),
+                      ),
+                    ]),
+                    TextButton.icon(
+                      onPressed: () => widget.onOpenBrowser(_link.text.trim()),
+                      icon: const Icon(Icons.public_rounded, size: 18, color: KC.aqua),
+                      label: const Text('Open in browser instead',
+                          style: TextStyle(color: KC.aqua, fontWeight: FontWeight.w700)),
                     ),
                   ]),
                 ),
@@ -297,7 +307,15 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
                           style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
                 ),
               ),
-              const SizedBox(height: 56), // room for the equalizer
+              const SizedBox(height: 4),
+              Center(
+                child: TextButton(
+                  onPressed: () => widget.onOpenBrowser(null),
+                  child: const Text('Or browse a site and catch its media',
+                      style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
+                ),
+              ),
+              const SizedBox(height: 46), // room for the equalizer
             ]),
           ),
         ]),

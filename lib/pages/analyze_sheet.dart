@@ -164,6 +164,7 @@ class _OptionRow extends StatelessWidget {
     final sub = <String>[
       if (option.size != null) fmtBytes(option.size!) else if (!option.hls) 'Size unknown',
       if (option.hls) 'Segmented stream',
+      if (option.detail != null) option.detail!,
     ].join('  ·  ');
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 12),
@@ -183,7 +184,10 @@ class _OptionRow extends StatelessWidget {
             Text(option.label,
                 style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
             const SizedBox(height: 2),
-            Text(sub, style: const TextStyle(color: KC.mute, fontSize: 12.5)),
+            Text(sub,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(color: KC.mute, fontSize: 12.5)),
           ]),
         ),
         added

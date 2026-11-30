@@ -43,7 +43,15 @@ class _SettingsPageState extends State<SettingsPage> {
             validateStatus: (_) => true,
           ));
       if (r.statusCode == 200) {
-        _toast('Connected. The resolver server is ready.');
+        final d = r.data;
+        if (d is Map) {
+          String yn(dynamic v) => v == true ? 'yes' : 'no';
+          _toast('Connected  ·  yt-dlp ${d['yt_dlp'] ?? '?'}\n'
+              'ffmpeg: ${yn(d['ffmpeg'])}   cookies (Facebook etc.): ${yn(d['cookies'])}   '
+              'Telegram: ${yn(d['telegram'])}');
+        } else {
+          _toast('Connected. The resolver server is ready.');
+        }
       } else if (r.statusCode == 401) {
         _toast('The server is reachable, but the token is wrong.');
       } else {
