@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'app_state.dart';
+import 'pages/browser.dart';
 import 'pages/downloads.dart';
 import 'pages/home.dart';
 import 'pages/settings.dart';
@@ -40,6 +41,15 @@ class Shell extends StatefulWidget {
 
 class _ShellState extends State<Shell> {
   int _i = 0;
+  final _browserKey = GlobalKey<BrowserPageState>();
+
+  void _openBrowser(String? url) {
+    setState(() => _i = 1);
+    if (url != null && url.trim().isNotEmpty) {
+      WidgetsBinding.instance
+          .addPostFrameCallback((_) => _browserKey.currentState?.open(url));
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -47,7 +57,12 @@ class _ShellState extends State<Shell> {
       body: SafeArea(
         bottom: false,
         child: IndexedStack(index: _i, children: [
-          HomePage(onOpenDownloads: () => setState(() => _i = 1)),
+          HomePage(
+            onOpenDownloads: () => setState(() => _i = 2),
+            onOpenBrowser: _openBrowser,
+          ),
+          BrowserPage(
+              key: _browserKey, onOpenDownloads: () => setState(() => _i = 2)),
           const DownloadsPage(),
           const SettingsPage(),
         ]),
@@ -64,6 +79,10 @@ class _ShellState extends State<Shell> {
                   icon: Icon(Icons.space_dashboard_outlined),
                   selectedIcon: Icon(Icons.space_dashboard_rounded),
                   label: 'Home'),
+              const NavigationDestination(
+                  icon: Icon(Icons.public_outlined),
+                  selectedIcon: Icon(Icons.public_rounded),
+                  label: 'Browser'),
               NavigationDestination(
                   icon: Badge(
                       label: Text('$n'),

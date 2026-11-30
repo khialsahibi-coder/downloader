@@ -14,6 +14,8 @@ class MediaOption {
   final String ext;
   final MediaKind kind;
   final bool hls;
+  final Map<String, String>? headers; // e.g. Referer / Cookie for sniffed media
+  final String? detail;
   int? size;
   MediaOption({
     required this.url,
@@ -22,6 +24,8 @@ class MediaOption {
     required this.kind,
     this.hls = false,
     this.size,
+    this.headers,
+    this.detail,
   });
 }
 
@@ -56,6 +60,7 @@ class DownloadTask {
   final MediaKind kind;
   final bool hls;
   final DateTime createdAt;
+  final Map<String, String>? headers;
   String? thumbnail;
   String? path;
   String? error;
@@ -75,6 +80,7 @@ class DownloadTask {
     required this.ext,
     required this.kind,
     required this.hls,
+    this.headers,
     this.thumbnail,
     this.status = TaskStatus.queued,
     DateTime? createdAt,
@@ -97,6 +103,7 @@ class DownloadTask {
         'ext': ext,
         'kind': kind.name,
         'hls': hls,
+        'headers': headers,
         'thumbnail': thumbnail,
         'path': path,
         'status': status.name,
@@ -116,6 +123,7 @@ class DownloadTask {
       kind: MediaKind.values.firstWhere((k) => k.name == j['kind'],
           orElse: () => MediaKind.video),
       hls: j['hls'] as bool? ?? false,
+      headers: (j['headers'] as Map?)?.map((k, v) => MapEntry('$k', '$v')),
       thumbnail: j['thumbnail'] as String?,
       status: TaskStatus.values.firstWhere((s) => s.name == j['status'],
           orElse: () => TaskStatus.failed),

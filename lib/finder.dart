@@ -57,6 +57,9 @@ class MediaFinder {
     } catch (e) {
       final m = _msg(e);
       if (resolverError != null) {
+        if (m.startsWith('No downloadable media')) {
+          throw Exception(resolverError);
+        }
         throw Exception('Resolver server: $resolverError\nDirect scan: $m');
       }
       throw Exception(m);
@@ -227,7 +230,7 @@ class MediaFinder {
 
     final options = found.values.take(25).toList();
     await Future.wait(options.where((o) => !o.hls).take(10).map((o) async {
-      o.size = await _size(o.url);
+      o.size = await sizeOf(o.url);
     }));
 
     String? meta(String sel) =>
@@ -265,7 +268,7 @@ class MediaFinder {
       kind: kind,
       hls: hls,
     );
-    if (!hls) opt.size = await _size(url);
+    if (!hls) opt.size = await sizeOf(url);
     return MediaInfo(
       title: _fileName(uri),
       sourceUrl: url,
@@ -284,10 +287,11 @@ class MediaFinder {
     return n.trim().isEmpty ? uri.host : n.trim();
   }
 
-  static Future<int?> _size(String url) async {
+  static Future<int?> sizeOf(String url, {Map<String, String>? headers}) async {
     try {
       final h = await _dio.head(url,
-          options: Options(receiveTimeout: const Duration(seconds: 5)));
+          options: Options(
+              receiveTimeout: const Duration(seconds: 5), headers: headers));
       return int.tryParse(h.headers.value('content-length') ?? '');
     } catch (_) {
       return null;

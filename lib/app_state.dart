@@ -107,6 +107,7 @@ class AppState extends ChangeNotifier {
       ext: o.ext,
       kind: o.kind,
       hls: o.hls,
+      headers: o.headers,
       thumbnail: info.thumbnail,
     );
     tasks.insert(0, t);
@@ -145,7 +146,11 @@ class AppState extends ChangeNotifier {
       final dir = await _dir();
       final path = await _uniquePath(dir, t.title, t.ext);
       t.path = path;
-      final headers = {'User-Agent': kUserAgent, 'Referer': t.sourceUrl};
+      final headers = <String, String>{
+        'User-Agent': kUserAgent,
+        'Referer': t.sourceUrl,
+        ...?t.headers,
+      };
       if (t.hls) {
         await Hls.download(_dio, t.url, path, headers, cancel,
             (done, total, bytes) => _progress(t, done, total, bytes));

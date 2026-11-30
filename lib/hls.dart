@@ -75,16 +75,9 @@ class Hls {
     final sink = File(path).openWrite();
     try {
       var bytes = 0;
-    for (var i = 0; i < all.length; i++) {
-      if (cancel.isCancelled) {
-        throw cancel.cancelError ??
-            DioException.requestCancelled(
-              requestOptions: RequestOptions(path: all[i]),
-              reason: 'Cancelled',
-            );
-      }
-      List<int>? data;
-
+      for (var i = 0; i < all.length; i++) {
+        cancel.throwIfCancelled();
+        List<int>? data;
         for (var attempt = 0; attempt < 3; attempt++) {
           try {
             final r = await dio.get<List<int>>(all[i],
