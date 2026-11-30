@@ -87,8 +87,14 @@ class Hls {
             data = r.data;
             break;
           } on DioException catch (e) {
-            if (CancelToken.isCancel(e) || attempt == 2) rethrow;
-            await Future.delayed(const Duration(milliseconds: 600));
+            if (cancelToken.isCancelled) {
+            throw cancelToken.cancelError ??
+              DioException.requestCancelled(
+              requestOptions: RequestOptions(path: ''),
+              reason: 'Cancelled',
+              );
+              }
+
           }
         }
         final chunk = data ?? const <int>[];
