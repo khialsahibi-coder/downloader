@@ -47,13 +47,10 @@ jobs:
           # Internet access is required in release builds; allow http:// for a LAN resolver server.
       - name: Configure Android project
         run: |
-          if [ ! -d android ]; then
-            flutter create --platforms=android --org com.khs --project-name khsdownloader .
-          fi
+          flutter create --platforms=android --org com.khs --project-name khsdownloader .
           echo "android.r8.proguardAndroidTxt.disallowed=false" >> android/gradle.properties
           rm -f test/widget_test.dart
-          M=android/app/src/main/AndroidManifest.xml
-          sed -i 's/android:label="[^"]*"/android:label="KHSDownloader"/' $M
+          sed -i 's/android:label="[^"]*"/android:label="KHSDownloader"/' android/app/src/main/AndroidManifest.xml
 
       - name: Install dependencies
         run: flutter pub get
