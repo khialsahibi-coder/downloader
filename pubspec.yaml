@@ -15,6 +15,7 @@ dependencies:
   shared_preferences: ^2.3.2
   open_filex: ^4.5.0
   share_plus: ^10.1.2
+  flutter_inappwebview: ^6.1.5
 
 dev_dependencies:
   flutter_test:
@@ -30,7 +31,7 @@ flutter:
 # dart run flutter_launcher_icons
 flutter_launcher_icons:
   android: true
-  ios: false
+  ios: true
   image_path: "assets/icon/icon.png"
   adaptive_icon_background: "assets/icon/icon_bg.png"
   adaptive_icon_foreground: "assets/icon/icon_fg.png"
